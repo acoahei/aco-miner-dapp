@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ACO 挖矿 · 测试环境</title>
+<style>
+  :root{
+    --bg:#0a0a0b; --card:#16161a; --card2:#1d1d22; --line:#2a2a31;
+    --txt:#f2f2f3; --sub:#9b9ba4; --dim:#6d6d76;
+    --btn:#f2f2f3; --btn-txt:#0a0a0b;
+    --warn-bg:#3a3207; --warn-txt:#ffd94d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.55}
+  .wrap{max-width:480px;margin:0 auto;padding:0 14px 40px}
+  header{position:sticky;top:0;z-index:20;background:rgba(10,10,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 -14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-weight:800;font-size:18px;letter-spacing:.5px}
+  .logo span{color:var(--sub);font-weight:600;font-size:13px;margin-left:6px}
+  .testbadge{background:var(--warn-bg);color:var(--warn-txt);font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid #6b5d10}
+  .testbar{background:var(--warn-bg);color:var(--warn-txt);border:1px solid #6b5d10;border-radius:12px;padding:9px 12px;font-size:13px;margin:14px 0 4px;text-align:center;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+  .card h2{font-size:15px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .card h2 .r{font-size:12px;color:var(--sub);font-weight:500}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px}
+  .row .k{color:var(--sub)} .row .v{font-weight:600;font-variant-numeric:tabular-nums}
+  .big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .btn{display:block;width:100%;background:var(--btn);color:var(--btn-txt);border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;text-align:center}
+  .btn:active{opacity:.85}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  .btn.small{padding:9px;font-size:13px;width:auto;display:inline-block}
+  .addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--sub);word-break:break-all}
+  .tiergrid{display:grid;gap:12px}
+  .tier{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:14px}
+  .tier .head{display:flex;justify-content:space-between;align-items:baseline}
+  .tier .name{font-size:16px;font-weight:800}
+  .tier .price{font-size:15px;font-weight:700}
+  .tier .price small{color:var(--sub);font-weight:500}
+  .tier .nums{display:flex;gap:14px;margin:10px 0 12px}
+  .tier .nums div{flex:1}
+  .tier .nums .n{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+  .tier .nums .t{font-size:11px;color:var(--dim)}
+  input[type=text]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px 12px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  input[type=text]:focus{outline:none;border-color:#4a4a55}
+  label.lab{font-size:12px;color:var(--sub);display:block;margin:10px 0 6px}
+  .unit{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:13px 14px;margin-top:10px}
+  .unit .head{display:flex;justify-content:space-between;align-items:center}
+  .tag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
+  .tag.free{color:var(--warn-txt);border-color:#6b5d10}
+  .muted{color:var(--sub);font-size:12px}
+  .status{font-size:13px;color:var(--sub);min-height:20px;margin-top:10px;text-align:center;word-break:break-all}
+  .status.err{color:#ff7a7a} .status.ok{color:#7dd87d}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .modal.open{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 18px 28px;border-top:1px solid var(--line)}
+  .sheet h3{font-size:16px;margin-bottom:12px}
+  footer{margin-top:22px;color:var(--dim);font-size:11px;line-height:1.7;text-align:center}
+  footer .addr{font-size:10.5px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">ACO<span>挖矿 dApp</span></div>
+    <div class="testbadge">测试环境</div>
+  </header>
+
+  <div class="testbar">本页连接 ACO 测试链，链上资产为测试币，无真实价值</div>
+
+  <!-- 钱包 -->
+  <section class="card">
+    <h2>钱包 <span class="r" id="netState">未连接</span></h2>
+    <div id="walletOff">
+      <p class="muted" style="margin-bottom:12px">连接钱包后可购买矿机、查看产出并领取 ACO。私钥始终留在你的钱包里，本页不接触私钥。</p>
+      <button class="btn" id="btnConnect">连接钱包</button>
+    </div>
+    <div id="walletOn" class="hidden">
+      <div class="addr" id="myAddr"></div>
+      <div class="row"><span class="k">ACO 余额</span><span class="v" id="balAco">–</span></div>
+      <div class="row"><span class="k">USDT 余额（链上）</span><span class="v" id="balUsdt">–</span></div>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn ghost small" id="btnSwitch" style="flex:1">切换到 ACO 测试链</button>
+        <button class="btn ghost small" id="btnRefresh" style="flex:1">刷新数据</button>
+      </div>
+    </div>
+    <label class="lab">节点 RPC 地址（隧道地址变化时可在此修改）</label>
+    <input type="text" id="rpcInput">
+  </section>
+
+  <!-- 水龙头 -->
+  <section class="card">
+    <h2>测试水龙头 <span class="r">每 5 分钟一次</span></h2>
+    <div class="row"><span class="k">每次领取</span><span class="v">200 USDT + 0.5 ACO</span></div>
+    <p class="muted">ACO 用作链上手续费（gas）。先领测试币，再购买矿机。</p>
+    <button class="btn ghost" id="btnFaucet" style="margin-top:10px">领取测试币</button>
+    <div class="status" id="faucetStatus"></div>
+  </section>
+
+  <!-- 锚价 -->
+  <section class="card">
+    <h2>定产锚价 <span class="r">每日北京时间 12:00 更新</span></h2>
+    <div class="row"><span class="k">当前锚价</span><span class="v" id="anchorPrice">–</span></div>
+    <div class="row"><span class="k">定产系数</span><span class="v" id="coeff">–</span></div>
+    <div class="row"><span class="k">首发三天定产保护</span><span class="v" id="protectState">–</span></div>
+    <p class="muted">新矿机按成交时锚价定产：系数 = min(1, 0.05 ÷ 锚价），锁定 1 年不变；锚价低于 0.05 时系数为 1，不增产。测试环境锚价为演示参数（默认 0.05）。</p>
+  </section>
+
+  <!-- 购买 -->
+  <section class="card">
+    <h2>购买矿机 <span class="r">只收 USDT</span></h2>
+    <label class="lab">推荐人地址（合伙人 / 超级必填，创始不填）</label>
+    <input type="text" id="referrerInput" placeholder="0x…">
+    <div style="margin-top:6px"><button class="btn ghost small" id="btnDemoRef">填入演示推荐人（创始）</button></div>
+    <div class="tiergrid" id="tierGrid" style="margin-top:14px"></div>
+    <div class="status" id="buyStatus"></div>
+  </section>
+
+  <!-- 我的矿机 -->
+  <section class="card">
+    <h2>我的矿机 <span class="r" id="unitCount"></span></h2>
+    <div id="unitList"><p class="muted">连接钱包后显示。</p></div>
+  </section>
+
+  <!-- 领取 -->
+  <section class="card">
+    <h2>可领取余额</h2>
+    <div class="row"><span class="k">矿机产出</span><span class="v" id="pendOwn">–</span></div>
+    <div class="row"><span class="k">团队奖励</span><span class="v" id="pendBonus">–</span></div>
+    <div class="row"><span class="k">合计</span><span class="big" id="pendTotal">–</span></div>
+    <p class="muted">领取由你本人发起，手续费（gas）由领取人自付；可领取余额长期有效、不过期。</p>
+    <button class="btn" id="btnClaim" style="margin-top:10px">领取 ACO</button>
+    <div class="status" id="claimStatus"></div>
+  </section>
+
+  <footer>
+    <div>合约地址（ACO 测试链 · chainId 20261228）</div>
+    <div class="addr">挖矿合约 0x410248bA6879fA1048eFAb6e37246e11ad8cd727</div>
+    <div class="addr">链上 USDT 0x039A36833F3011F9fa0DE3A3c354de1Fd75a11a3</div>
+    <div class="addr">测试水龙头 0x31bC74bB86bD1c96AD1aa213c748544cB60EE8d2</div>
+    <div style="margin-top:8px">测试环境演示 · 测试币无真实价值 · 正式上线参数以官方公告为准</div>
+  </footer>
+</div>
+
+<!-- 成交确认弹窗 -->
+<div class="modal" id="confirmModal">
+  <div class="sheet">
+    <h3>确认购买</h3>
+    <div id="confirmBody"></div>
+    <p class="muted" style="margin:10px 0">成交后年产按上方系数锁定 1 年，中途不变。购买将先授权 USDT、再提交购买交易，均需在钱包中确认。</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" id="btnCancelBuy" style="flex:1">取消</button>
+      <button class="btn" id="btnDoBuy" style="flex:1">确认购买</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+<script>
+const CHAIN_ID = 20261228;
+const CHAIN_HEX = "0x" + CHAIN_ID.toString(16);
+const MINING = "0x410248bA6879fA1048eFAb6e37246e11ad8cd727";
+const USDT = "0x039A36833F3011F9fa0DE3A3c354de1Fd75a11a3";
+const FAUCET = "0x31bC74bB86bD1c96AD1aa213c748544cB60EE8d2";
+const DEMO_REFERRER = "0x2377deE4d1205977226AEcDFde3B2507a43c7D83";
+const DEFAULT_RPC = "https://yzeyn-2a04-4e41-4-2d0e--7e11-ad0e.free.pinggy.net";
+const EXPLORER = "https://ywllu-2a04-4e41-4c-7112--8789-7112.free.pinggy.net";
+
+const MINING_ABI = [
+  "function anchorPrice() view returns (uint256)",
+  "function currentCoeffPpm() view returns (uint256)",
+  "function launchProtectionActive() view returns (bool)",
+  "function tierPrice(uint8) view returns (uint256)",
+  "function tierBaseAnnual(uint8) view returns (uint256)",
+  "function quoteLockedAnnual(uint8) view returns (uint256)",
+  "function buyMiner(uint8 tier, address referrer) returns (uint256)",
+  "function claim()",
+  "function pendingOf(address) view returns (uint256 own, uint256 bonus)",
+  "function unitsCount(address) view returns (uint256)",
+  "function unitsOf(address, uint256) view returns (uint256)",
+  "function getUnit(uint256) view returns (address owner_, uint8 tier, uint256 lockedAnnual, uint256 pending, uint256 registeredAt, uint256 expiry, address referrer, bool freeIssued)"
+];
+const ERC20_ABI = [
+  "function balanceOf(address) view returns (uint256)",
+  "function approve(address spender, uint256 value) returns (bool)",
+  "function allowance(address owner, address spender) view returns (uint256)"
+];
+const FAUCET_ABI = [
+  "function claim()",
+  "function nextClaimAt(address) view returns (uint256)"
+];
+const TIERS = [
+  { id: 1, name: "合伙人矿机" },
+  { id: 2, name: "超级矿机" },
+  { id: 3, name: "创始矿机" }
+];
+
+const $ = id => document.getElementById(id);
+let rpcUrl = localStorage.getItem("acoDappRpc") || DEFAULT_RPC;
+$("rpcInput").value = rpcUrl;
+$("rpcInput").addEventListener("change", () => {
+  rpcUrl = $("rpcInput").value.trim();
+  localStorage.setItem("acoDappRpc", rpcUrl);
+  readProvider = new ethers.JsonRpcProvider(rpcUrl);
+  refreshPublic();
+  if (account) refreshAccount();
+});
+
+let readProvider = new ethers.JsonRpcProvider(rpcUrl);
+let browserProvider = null, signer = null, account = null;
+let pendingBuyTier = null;
+
+const fmtAco = wei => {
+  const n = Number(ethers.formatEther(wei));
+  return n.toLocaleString("en-US", { maximumFractionDigits: n < 1 ? 6 : 2 });
+};
+const fmtUsdt = v => (Number(v) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const shortAddr = a => a.slice(0, 6) + "…" + a.slice(-4);
+function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg || ""; el.className = "status" + (cls ? " " + cls : ""); }
+
+async function readMining() { return new ethers.Contract(MINING, MINING_ABI, readProvider); }
+
+async function refreshPublic() {
+  try {
+    const m = await readMining();
+    const [anchor, coeff, protect] = await Promise.all([m.anchorPrice(), m.currentCoeffPpm(), m.launchProtectionActive()]);
+    $("anchorPrice").textContent = (Number(anchor) / 1e6).toFixed(4) + " U";
+    $("coeff").textContent = "× " + (Number(coeff) / 1e6).toFixed(4);
+    $("protectState").textContent = protect ? "生效中（系数按 1）" : "未生效";
+    const grid = $("tierGrid"); grid.innerHTML = "";
+    for (const t of TIERS) {
+      const [price, base, locked] = await Promise.all([m.tierPrice(t.id), m.tierBaseAnnual(t.id), m.quoteLockedAnnual(t.id)]);
+      const daily = Number(ethers.formatEther(locked)) / 365;
+      const div = document.createElement("div");
+      div.className = "tier";
+      div.innerHTML = `
+        <div class="head"><span class="name">${t.name}</span><span class="price">${fmtUsdt(price)} <small>USDT</small></span></div>
+        <div class="nums">
+          <div><div class="n">${fmtAco(locked)}</div><div class="t">锁定年产（ACO）</div></div>
+          <div><div class="n">${daily.toLocaleString("en-US",{maximumFractionDigits:2})}</div><div class="t">每日产出（ACO）</div></div>
+          <div><div class="n">${fmtAco(base)}</div><div class="t">基础年产（ACO）</div></div>
+        </div>
+        <button class="btn" data-buy="${t.id}">购买${t.name}</button>`;
+      grid.appendChild(div);
+    }
+    grid.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => openConfirm(Number(b.dataset.buy))));
+  } catch (e) {
+    $("anchorPrice").textContent = "读取失败（检查 RPC）";
+  }
+}
+
+async function refreshAccount() {
+  if (!account) return;
+  try {
+    const m = new ethers.Contract(MINING, MINING_ABI, readProvider);
+    const u = new ethers.Contract(USDT, ERC20_ABI, readProvider);
+    const [balA, balU, pend, cnt] = await Promise.all([
+      readProvider.getBalance(account), u.balanceOf(account), m.pendingOf(account), m.unitsCount(account)
+    ]);
+    $("balAco").textContent = fmtAco(balA) + " ACO";
+    $("balUsdt").textContent = fmtUsdt(balU) + " USDT";
+    $("pendOwn").textContent = fmtAco(pend.own ?? pend[0]) + " ACO";
+    $("pendBonus").textContent = fmtAco(pend.bonus ?? pend[1]) + " ACO";
+    $("pendTotal").textContent = fmtAco((pend.own ?? pend[0]) + (pend.bonus ?? pend[1])) + " ACO";
+    $("unitCount").textContent = cnt > 0 ? `共 ${cnt} 台` : "";
+    const list = $("unitList");
+    if (Number(cnt) === 0) { list.innerHTML = '<p class="muted">暂无矿机，去上方购买第一台。</p>'; return; }
+    list.innerHTML = "";
+    for (let i = 0; i < Number(cnt); i++) {
+      const id = await m.unitsOf(account, i);
+      const un = await m.getUnit(id);
+      const tName = TIERS.find(t => t.id === Number(un.tier)).name;
+      const days = Math.max(0, Math.ceil((Number(un.expiry) * 1000 - Date.now()) / 86400000));
+      const d = document.createElement("div");
+      d.className = "unit";
+      d.innerHTML = `
+        <div class="head"><b>${tName}</b>${un.freeIssued ? '<span class="tag free">免费发放</span>' : '<span class="tag">购买</span>'}</div>
+        <div class="row"><span class="k">锁定年产</span><span class="v">${fmtAco(un.lockedAnnual)} ACO</span></div>
+        <div class="row"><span class="k">每日产出</span><span class="v">${(Number(ethers.formatEther(un.lockedAnnual))/365).toLocaleString("en-US",{maximumFractionDigits:4})} ACO</span></div>
+        <div class="row"><span class="k">已产出待领</span><span class="v">${fmtAco(un.pending)} ACO</span></div>
+        <div class="row"><span class="k">到期</span><span class="v">${new Date(Number(un.expiry)*1000).toLocaleDateString("zh-CN")}（剩 ${days} 天）</span></div>`;
+      list.appendChild(d);
+    }
+  } catch (e) { /* 下一轮自动刷新 */ }
+}
+
+async function ensureChain() {
+  if (!window.ethereum) throw new Error("未检测到钱包，请用支持钱包的浏览器打开本页");
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_HEX }] });
+  } catch (e) {
+    if (e.code === 4902) {
+      await window.ethereum.request({
+        method: "wallet_addEthereumChain",
+        params: [{ chainId: CHAIN_HEX, chainName: "ACO 测试链", nativeCurrency: { name: "ACO", symbol: "ACO", decimals: 18 }, rpcUrls: [rpcUrl], blockExplorerUrls: [EXPLORER] }]
+      });
+    } else throw e;
+  }
+}
+
+$("btnConnect").addEventListener("click", async () => {
+  try {
+    if (!window.ethereum) { alert("未检测到钱包，请用支持钱包的浏览器（如 MetaMask）打开本页"); return; }
+    await ensureChain();
+    browserProvider = new ethers.BrowserProvider(window.ethereum);
+    signer = await browserProvider.getSigner();
+    account = await signer.getAddress();
+    $("walletOff").classList.add("hidden");
+    $("walletOn").classList.remove("hidden");
+    $("myAddr").textContent = account;
+    const net = await browserProvider.getNetwork();
+    $("netState").textContent = Number(net.chainId) === CHAIN_ID ? "已连接 · ACO 测试链" : "已连接（非 ACO 链）";
+    refreshAccount();
+  } catch (e) { alert("连接失败：" + (e.message || e)); }
+});
+$("btnSwitch").addEventListener("click", async () => { try { await ensureChain(); refreshAccount(); } catch (e) { alert(e.message || e); } });
+$("btnRefresh").addEventListener("click", () => { refreshPublic(); refreshAccount(); });
+$("btnDemoRef").addEventListener("click", () => { $("referrerInput").value = DEMO_REFERRER; });
+
+$("btnFaucet").addEventListener("click", async () => {
+  if (!signer) { setStatus("faucetStatus", "请先连接钱包", "err"); return; }
+  try {
+    setStatus("faucetStatus", "提交中，等待钱包确认…");
+    const f = new ethers.Contract(FAUCET, FAUCET_ABI, signer);
+    const next = await f.nextClaimAt(account);
+    if (Number(next) * 1000 > Date.now()) { setStatus("faucetStatus", "冷却中，下次可领取：" + new Date(Number(next) * 1000).toLocaleTimeString("zh-CN"), "err"); return; }
+    const tx = await f.claim();
+    setStatus("faucetStatus", "交易已提交：" + tx.hash);
+    await tx.wait();
+    setStatus("faucetStatus", "领取成功：200 USDT + 0.5 ACO 已到账", "ok");
+    refreshAccount();
+  } catch (e) { setStatus("faucetStatus", "领取失败：" + (e.shortMessage || e.message || e), "err"); }
+});
+
+async function openConfirm(tier) {
+  if (!signer) { setStatus("buyStatus", "请先连接钱包", "err"); return; }
+  const t = TIERS.find(x => x.id === tier);
+  const m = await readMining();
+  const [price, anchor, coeff, locked] = await Promise.all([m.tierPrice(tier), m.anchorPrice(), m.currentCoeffPpm(), m.quoteLockedAnnual(tier)]);
+  pendingBuyTier = tier;
+  $("confirmBody").innerHTML = `
+    <div class="row"><span class="k">矿机</span><span class="v">${t.name}</span></div>
+    <div class="row"><span class="k">价格</span><span class="v">${fmtUsdt(price)} USDT</span></div>
+    <div class="row"><span class="k">成交锚价</span><span class="v">${(Number(anchor)/1e6).toFixed(4)} U</span></div>
+    <div class="row"><span class="k">定产系数</span><span class="v">× ${(Number(coeff)/1e6).toFixed(4)}</span></div>
+    <div class="row"><span class="k">锁定年产</span><span class="v">${fmtAco(locked)} ACO</span></div>
+    <div class="row"><span class="k">每日产出</span><span class="v">${(Number(ethers.formatEther(locked))/365).toLocaleString("en-US",{maximumFractionDigits:4})} ACO</span></div>
+    <div class="row"><span class="k">有效期</span><span class="v">1 年</span></div>`;
+  $("confirmModal").classList.add("open");
+}
+$("btnCancelBuy").addEventListener("click", () => $("confirmModal").classList.remove("open"));
+
+$("btnDoBuy").addEventListener("click", async () => {
+  const tier = pendingBuyTier;
+  $("confirmModal").classList.remove("open");
+  if (!tier || !signer) return;
+  const refInput = $("referrerInput").value.trim();
+  const referrer = tier === 3 ? ethers.ZeroAddress : refInput;
+  if (tier !== 3 && !ethers.isAddress(referrer)) { setStatus("buyStatus", "请填写有效的推荐人地址（合伙人/超级必填）", "err"); return; }
+  try {
+    const m = new ethers.Contract(MINING, MINING_ABI, signer);
+    const u = new ethers.Contract(USDT, ERC20_ABI, signer);
+    const price = await m.tierPrice(tier);
+    const allowance = await u.allowance(account, MINING);
+    if (allowance < price) {
+      setStatus("buyStatus", "第 1 步：授权 USDT，等待钱包确认…");
+      const txA = await u.approve(MINING, price);
+      await txA.wait();
+    }
+    setStatus("buyStatus", "第 2 步：提交购买，等待钱包确认…");
+    const tx = await m.buyMiner(tier, referrer);
+    setStatus("buyStatus", "购买交易已提交：" + tx.hash);
+    await tx.wait();
+    setStatus("buyStatus", "购买成功，矿机已发放到你的地址", "ok");
+    refreshAccount(); refreshPublic();
+  } catch (e) { setStatus("buyStatus", "购买失败：" + (e.shortMessage || e.message || e), "err"); }
+});
+
+$("btnClaim").addEventListener("click", async () => {
+  if (!signer) { setStatus("claimStatus", "请先连接钱包", "err"); return; }
+  try {
+    setStatus("claimStatus", "提交中，等待钱包确认…");
+    const m = new ethers.Contract(MINING, MINING_ABI, signer);
+    const tx = await m.claim();
+    setStatus("claimStatus", "领取交易已提交：" + tx.hash);
+    await tx.wait();
+    setStatus("claimStatus", "领取成功，ACO 已到账", "ok");
+    refreshAccount();
+  } catch (e) { setStatus("claimStatus", "领取失败：" + (e.shortMessage || e.message || e), "err"); }
+});
+
+refreshPublic();
+setInterval(() => { refreshPublic(); if (account) refreshAccount(); }, 15000);
+</script>
+</body>
+</html>
